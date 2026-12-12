@@ -828,8 +828,21 @@ async function createVaultSession(firstUrl) {
         if(Number.isInteger(origin.left)&&Number.isInteger(origin.top)){bounds.left=origin.left;bounds.top=origin.top;}
       }
     }
-    const w = await chrome.windows.create({url:firstUrl, focused:false, type:'normal', ...bounds});
+    let w;
+    try {
+      // Explicitly maximize the worker rather than inheriting a small normal window.
+      // Maximized state cannot be combined with explicit bounds.
+      w = await chrome.windows.create({url:firstUrl, focused:false, type:'normal', state:'maximized'});
+    } catch {
+      // Some Chromium builds may reject maximized inactive creation.
+      w = await chrome.windows.create({url:firstUrl, focused:false, type:'normal', ...bounds});
+    }
     windowId = w.id;
+    if(w.state!=='maximized'){
+      // Do not combine focused:false with maximized in windows.update.
+      try { await chrome.windows.update(windowId,{state:'maximized'}); }
+      catch(e) { console.warn('Price Vault: worker window could not be maximized',e); }
+    }
     const tab = w.tabs?.[0] || (await chrome.tabs.query({windowId,active:true}))[0];
     if (!tab || tab.id == null) throw new Error('No price-check tab in worker window');
     workerId = tab.id;
