@@ -2,6 +2,13 @@
 
 All notable changes to Price Vault are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.21] - 2026-12-13
+
+- Match the price-check worker window to the user's normal browser size, with the existing safe fallback.
+- Give Lazada searches a bounded extra wait for late thumbnail URLs and keep images that arrive after the first listing read.
+- Shorten the README while keeping the installation and Brave setup instructions.
+- Automated mocked regression checks passed; live marketplace testing on Windows is still needed.
+
 ## [0.2.20] - 2026-12-13
 
 First public release. Earlier development builds were not published.
