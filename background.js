@@ -286,7 +286,8 @@ function extract(cfg) {
     if(fast) {
       const step=Math.max(viewport * 0.95,350);
       if(root) window.scrollBy({top:step,left:0,behavior:'instant'}); else scroller.scrollTop+=step;
-    } else window.scrollBy(0, Math.max(innerHeight * 1.25, 400));
+    } else if(cfg.id==='lazada') window.scrollBy(0, Math.max(innerHeight * 0.8, 250));
+    else window.scrollBy(0, Math.max(innerHeight * 1.25, 400));
   }
   return result(seen.size || (known.size && anchors.length) ? 'cards' : 'loading', '', [...seen.values()], {links:links().length, atEnd, pos, height, busy, ...(feed?{networkCount:feed.items.length}:{})});
 }
@@ -440,7 +441,7 @@ async function runOnce(s, url, tab, onGrowth) {
   const focused = ['shopee','marketplace'].includes(s.id);
   const lazada = s.id === 'lazada';
   const immediate = focused || lazada;
-  const began = Date.now(), maxWait = focused ? 40000 : lazada ? 45000 : 120000; // safety cap; never an empty-results signal
+  const began = Date.now(), maxWait = focused ? 40000 : lazada ? 55000 : 120000; // safety cap; never an empty-results signal
   const finish = (status,note='')=>({items:[...byUrl.values()],status,note: [note, ...(s.id==='shopee' && byUrl.size ? [shopeeFeedCount ? `${shopeeFeedCount} structured records observed` : 'HTML text reader', shopeeVisible ? 'Page reported visible' : 'Page remained hidden'] : [])].filter(Boolean).join(' · ')});
   try {
     while (!cancelSearch && Date.now()-began < maxWait) {
@@ -452,7 +453,7 @@ async function runOnce(s, url, tab, onGrowth) {
         const same = u.protocol==='https:' && u.hostname.replace(/^www\./,'')===base;
         if (current.status === 'loading' && u.href !== target.href && !['marketplace','shopee','carousell','tiktok','lazada'].includes(s.id)) { await sleep(650); continue; }
         if (same || (u.protocol==='https:' && u.hostname.endsWith('.'+base))) {
-          const doScroll = (byUrl.size>0 || lastLinks>0) && now-lastScroll>=(focused?700:900) && scrolls<(focused?26:12);
+          const doScroll = (byUrl.size>0 || lastLinks>0) && now-lastScroll>=(focused?700:lazada?1800:900) && scrolls<(focused?26:12);
           const args = {id:s.id,link:s.link,url,hadItems:byUrl.size>0,scroll:doScroll};
           if(focused) args.known = [...byUrl.values()].map(x=>x.url);
           const read = () => chrome.scripting.executeScript({target:{tabId:tab.id},...(['shopee','marketplace','carousell','tiktok','lazada'].includes(s.id)?{injectImmediately:true}:{}),func:extract,args:[args]});
@@ -526,7 +527,7 @@ async function runOnce(s, url, tab, onGrowth) {
                 // those URLs a bounded grace period; never wait for image downloads.
                 if(!lazada || ![...byUrl.values()].some(it=>!it.image)) return finish('done');
                 if(lazadaImageWaitSince===null) lazadaImageWaitSince=Date.now();
-                if(Date.now()-lazadaImageWaitSince>=8000) return finish('done');
+                if(Date.now()-lazadaImageWaitSince>=15000) return finish('done');
               }
             }
           }
