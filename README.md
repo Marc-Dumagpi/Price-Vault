@@ -5,7 +5,7 @@
 
 **Search smarter. Compare better. Spend less.**
 
-![Version](https://img.shields.io/badge/version-0.2.21-blue) ![Status](https://img.shields.io/badge/status-prototype-orange) ![Brave on Windows](https://img.shields.io/badge/browser-Brave%20(Windows)-FB542B)
+![Version](https://img.shields.io/badge/version-0.2.20-blue) ![Status](https://img.shields.io/badge/status-prototype-orange) ![Brave on Windows](https://img.shields.io/badge/browser-Brave%20(Windows)-FB542B)
 
 ### [Download Price Vault](https://github.com/Marc-Dumagpi/Price-Vault/releases/latest)
 </div>
@@ -39,7 +39,7 @@ This is my first portfolio project. It's a simple browser extension for searchin
 
 Price Vault is not on the browser store yet. I developed it using Brave on Windows.
 
-1. Go to [Releases](https://github.com/Marc-Dumagpi/Price-Vault/releases/latest) and download the **Price.Vault...zip** under Assets (not the automatic Source code ZIP).
+1. Go to [Releases](https://github.com/Marc-Dumagpi/Price-Vault/releases/latest) and download the **Price.Vault.V0.2.20.zip** under Assets (not the automatic Source code ZIP).
 2. Extract it to a permanent folder, such as `Documents\Price Vault`. Make sure you can see `manifest.json` inside the folder.
 3. Open Brave and go to `brave://extensions`.
 4. Turn on **Developer mode**, click **Load unpacked**, then choose the folder containing `manifest.json`.

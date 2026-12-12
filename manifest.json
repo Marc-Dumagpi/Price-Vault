@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Price Vault",
-  "version": "0.2.21",
+  "version": "0.2.20",
   "description": "Search Shopee, Lazada, Carousell and Facebook Marketplace, then compare prices.",
   "permissions": [
     "scripting",

@@ -436,11 +436,10 @@ async function runOnce(s, url, tab, onGrowth) {
   let firstCards = 0, lastGrowth = 0, stable = 0, priorPos = null, priorHeight = null, scrolls = 0, lastScroll = 0, lastLinks = 0;
   let pendingRead = null; // Never queue overlapping DOM reads in a slow tab.
   let shopeeVisible = false, shopeeFeedCount = 0;
-  let lazadaImageWaitSince = null;
   const focused = ['shopee','marketplace'].includes(s.id);
   const lazada = s.id === 'lazada';
   const immediate = focused || lazada;
-  const began = Date.now(), maxWait = focused ? 40000 : lazada ? 45000 : 120000; // safety cap; never an empty-results signal
+  const began = Date.now(), maxWait = focused ? 40000 : lazada ? 35000 : 120000; // safety cap; never an empty-results signal
   const finish = (status,note='')=>({items:[...byUrl.values()],status,note: [note, ...(s.id==='shopee' && byUrl.size ? [shopeeFeedCount ? `${shopeeFeedCount} structured records observed` : 'HTML text reader', shopeeVisible ? 'Page reported visible' : 'Page remained hidden'] : [])].filter(Boolean).join(' · ')});
   try {
     while (!cancelSearch && Date.now()-began < maxWait) {
@@ -498,14 +497,8 @@ async function runOnce(s, url, tab, onGrowth) {
             } else {
               redirectSince=0; last=''; lastLinks=out.links||0;
               const before=byUrl.size;
-              let imagesAdded = false;
-              for(const it of out.items||[]) {
-                const key=searchKey(s,it), previous=byUrl.get(key);
-                if(!previous) byUrl.set(key,it);
-                else if(lazada && !previous.image && it.image) {byUrl.set(key,{...previous,image:it.image});imagesAdded=true;}
-              }
-              if(byUrl.size>before) {lastGrowth=now;stable=0;if(!firstCards)firstCards=now;}
-              if((byUrl.size>before || imagesAdded) && onGrowth) await onGrowth([...byUrl.values()]);
+              for(const it of out.items||[]) { const key=searchKey(s,it); if(!byUrl.has(key)) byUrl.set(key,it); }
+              if(byUrl.size>before) {lastGrowth=now;stable=0;if(!firstCards)firstCards=now; if(onGrowth) await onGrowth([...byUrl.values()]);}
               if (s.id==='shopee' && out.networkComplete && out.networkCount>0) return finish('done','Read '+out.networkCount+' products from Shopee’s search response; variant prices may be starting prices');
               if(scrolled){scrolls++;lastScroll=now;}
               if(byUrl.size && !out.busy && byUrl.size===before && out.atEnd && priorPos===out.pos && priorHeight===out.height) stable++; else if(byUrl.size===before) stable=0;
@@ -521,13 +514,7 @@ async function runOnce(s, url, tab, onGrowth) {
                 (out.visibility==='visible' && stable>=5 && now-lastGrowth>=5000 && scrolls>=6 && now-firstCards>=18000));
               const focusedSettled = s.id==='shopee' ? shopeeSettled : focused && byUrl.size>0 && !out.busy && out.atEnd && stable>=5 && now-lastGrowth>=5500 && scrolls>=6 && now-firstCards>=6500;
               const otherSettled = !focused && ((byUrl.size && !out.busy && stable>=3 && now-lastGrowth>=2000) || (firstCards && now-firstCards>=25000 && now-lastGrowth>=4000));
-              if(byUrl.size>=cap || focusedSettled || otherSettled) {
-                // Lazada may expose listing text before its lazy image URLs. Give
-                // those URLs a bounded grace period; never wait for image downloads.
-                if(!lazada || ![...byUrl.values()].some(it=>!it.image)) return finish('done');
-                if(lazadaImageWaitSince===null) lazadaImageWaitSince=Date.now();
-                if(Date.now()-lazadaImageWaitSince>=8000) return finish('done');
-              }
+              if(byUrl.size>=cap || focusedSettled || otherSettled) return finish('done');
             }
           }
         } else if (u.protocol!=='about:' && current.status==='complete') {
@@ -678,11 +665,7 @@ async function runSite(s, q, onPage, session) {
   for(let page=1;page<=total && !cancelSearch;page++) {
     const url=searchPageUrl(s,q,page);
     let tab, r={items:[],status:'unreadable',note:''};
-    const combine = items => {for(const it of items) {
-      const key=searchKey(s,it), previous=merged.get(key);
-      if(!previous) merged.set(key,it);
-      else if(s.id==='lazada' && !previous.image && it.image) merged.set(key,{...previous,image:it.image});
-    }};
+    const combine = items => {for(const it of items) {const key=searchKey(s,it);if(!merged.has(key))merged.set(key,it);}};
     const before=merged.size;
     try {
       tab=await session.open(s,url,page);
@@ -819,16 +802,7 @@ async function createVaultSession(firstUrl) {
     if (tab && tab.windowId === windowId) await chrome.tabs.remove(workerId).catch(() => {});
   };
   try {
-    // Match the search worker's bounds so product pages get the same viewport.
-    let bounds={width:1280,height:800};
-    if(Number.isInteger(originWindowId)&&originWindowId>=0){
-      const origin=await chrome.windows.get(originWindowId).catch(()=>null);
-      if(origin && origin.state!=='minimized' && origin.width>=800 && origin.height>=500){
-        bounds={width:origin.width,height:origin.height};
-        if(Number.isInteger(origin.left)&&Number.isInteger(origin.top)){bounds.left=origin.left;bounds.top=origin.top;}
-      }
-    }
-    const w = await chrome.windows.create({url:firstUrl, focused:false, type:'normal', ...bounds});
+    const w = await chrome.windows.create({url:firstUrl, focused:false, type:'normal', width:1280, height:800});
     windowId = w.id;
     const tab = w.tabs?.[0] || (await chrome.tabs.query({windowId,active:true}))[0];
     if (!tab || tab.id == null) throw new Error('No price-check tab in worker window');
