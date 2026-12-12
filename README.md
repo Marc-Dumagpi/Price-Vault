@@ -26,6 +26,11 @@
 
 Price Vault started with an everyday annoyance: hunting for a good price meant juggling four tabs, four search bars and a lot of mental math. It is an independently developed browser-extension **prototype** and a personal portfolio project, built mainly for Philippine online shoppers. It reads the marketplaces in your own browser, lines the listings up, and lets you save products so it can check their prices again later.
 
+<div align="center">
+  <a href="docs/screenshots/01-search-results.png"><img src="docs/screenshots/01-search-results.png" alt="Price Vault in dark mode showing marketplace search status, filters and the cheapest listing for the AULA Hero 68XS" width="429"></a>
+  <p><em>One search, multiple marketplaces, with filters and prices in a single view.</em></p>
+</div>
+
 > **Unofficial project.** Price Vault is not affiliated with, endorsed by, or connected to Shopee, Lazada, Carousell, Meta/Facebook, or TikTok. Always confirm product details and the final price on the original marketplace before buying.
 
 ## Contents
@@ -59,13 +64,29 @@ Every item below was checked against the source code of version 0.2.20.
 
 ## Screenshots
 
-> Screenshots have not been added yet. The placeholders below show what will go here. See [`docs/screenshots/README.md`](docs/screenshots/README.md).
+Explore Price Vault's comparison tools, personal Vault, and light theme. Click any screenshot to view it at full size.
 
-| | |
-| --- | --- |
-| `docs/screenshots/01-search-results.png` *(placeholder)* | `docs/screenshots/02-filters.png` *(placeholder)* |
-| `docs/screenshots/03-compare.png` *(placeholder)* | `docs/screenshots/04-vault-folders.png` *(placeholder)* |
-| `docs/screenshots/05-light-theme.png` *(placeholder)* | |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/02-compare.png"><img src="docs/screenshots/02-compare.png" alt="Three keyboard listings compared by price, condition, rating and sold count" width="400"></a><br>
+      <strong>Compare listings</strong><br>
+      Compare up to three products side by side, with the lowest price and price difference highlighted.
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/03-vault-folders.png"><img src="docs/screenshots/03-vault-folders.png" alt="Vault folder checking saved keyboard prices and showing a price decrease" width="400"></a><br>
+      <strong>Personal Vault</strong><br>
+      Organize saved listings into folders, check prices and track changes since saving.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <a href="docs/screenshots/04-light-theme.png"><img src="docs/screenshots/04-light-theme.png" alt="Price Vault light theme showing search filters and three listings selected for comparison" width="400"></a><br>
+      <strong>Light theme</strong><br>
+      The same search and comparison controls in a brighter interface.
+    </td>
+  </tr>
+</table>
 
 ## Download
 
@@ -285,7 +306,7 @@ The code does not read or store passwords or login credentials. It does not read
 
 Ideas I would like to explore, with no promised dates:
 
-- Add real screenshots and a short demo recording.
+- Add a short demo recording.
 - Price-history charts for saved items.
 - Export and import of the Vault.
 - More marketplaces, if they can be supported reliably.
